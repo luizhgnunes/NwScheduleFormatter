@@ -22,17 +22,17 @@ public class WhatsAppConfig
     public string? PhoneNumberId { get; set; }
 
     /// <summary>
-    /// WhatsApp webhook URL.
+    /// Gateway API base URL.
     /// </summary>
-    public string? WebhookUrl { get; set; }
+    public string? GatewayBaseUrl { get; set; }
 
     /// <summary>
-    /// Whebhook user name.
+    /// Gateway user name.
     /// </summary>
-    public string? WebhookUserName { get; set; }
+    public string? GatewayUserName { get; set; }
 
     /// <summary>
-    /// Encrypted webhook user password hash.
+    /// Encrypted gateway user password hash.
     /// </summary>
-    public string? WebhookUserPassword { get; set; }
+    public string? GatewayUserPassword { get; set; }
 }

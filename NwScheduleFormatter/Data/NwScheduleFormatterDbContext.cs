@@ -64,6 +64,11 @@ public class NwScheduleFormatterDbContext : DbContext
             .IsRequired(false);
 
         modelBuilder.Entity<SendingOfDesignation>()
+            .Property(e => e.PartNumber)
+            .HasColumnName("sod_part_number")
+            .HasColumnType("INTEGER");
+
+        modelBuilder.Entity<SendingOfDesignation>()
             .Property(e => e.DesignationDate)
             .HasColumnName("sod_designation_date")
             .HasColumnType("DATE");
@@ -164,20 +169,20 @@ public class NwScheduleFormatterDbContext : DbContext
             .IsRequired(false);
 
         modelBuilder.Entity<WhatsAppConfig>()
-            .Property(e => e.WebhookUrl)
-            .HasColumnName("wc_webhook_url")
+            .Property(e => e.GatewayBaseUrl)
+            .HasColumnName("wc_gateway_base_url")
             .HasMaxLength(2048)
             .IsRequired(false);
 
         modelBuilder.Entity<WhatsAppConfig>()
-            .Property(e => e.WebhookUserName)
-            .HasColumnName("wc_webhook_username")
+            .Property(e => e.GatewayUserName)
+            .HasColumnName("wc_gateway_username")
             .HasMaxLength(64)
             .IsRequired(false);
 
         modelBuilder.Entity<WhatsAppConfig>()
-            .Property(e => e.WebhookUserPassword)
-            .HasColumnName("wc_webhook_password")
+            .Property(e => e.GatewayUserPassword)
+            .HasColumnName("wc_gateway_password")
             .HasMaxLength(255)
             .IsRequired(false);
     }

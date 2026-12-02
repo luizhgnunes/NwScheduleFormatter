@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using NwScheduleFormatter.Data.Entities;
+using NwScheduleFormatter.Data.Enums;
 using NwScheduleFormatter.Data.Repositories.Interfaces;
 
 namespace NwScheduleFormatter.Data.Repositories;
@@ -12,6 +13,17 @@ public class SendingOfDesignationRepository : Repository<SendingOfDesignation>, 
     public SendingOfDesignationRepository(NwScheduleFormatterDbContext context)
         : base(context)
     {
+    }
+
+    public async Task<IEnumerable<string?>> GetPendingConfirmationWamidAsync(int year, int month)
+    {
+        return await _dbSet.Where(x => x.DesignationDate.Year == year && x.DesignationDate.Month == month && !string.IsNullOrWhiteSpace(x.WamId) && !x.IsConfirmed && !x.IsCanceled)
+            .Select(x => x.WamId).ToListAsync();
+    }
+
+    public async Task<IEnumerable<SendingOfDesignation>> GetMonthListAsync(int year, int month)
+    {
+        return await _dbSet.Where(x => x.DesignationDate.Year == year && x.DesignationDate.Month == month).ToListAsync();
     }
 
     public async Task<SendingOfDesignation?> GetSentDesignationAsync(string reference, string name)
@@ -34,5 +46,27 @@ public class SendingOfDesignationRepository : Repository<SendingOfDesignation>, 
     {
         ArgumentNullException.ThrowIfNullOrEmpty(wamId);
         return await _dbSet.FirstOrDefaultAsync(x => x.WamId == wamId);
+    }
+
+    public async Task ConfirmDesignationAsync(string wamId, DateTime? confirmationDate, ConfirmationSource confirmationSoruce = ConfirmationSource.WhatsApp)
+    {
+        var sendingOfDesignation = await GetByWamIdAsync(wamId);
+        if (sendingOfDesignation != null)
+        {
+            sendingOfDesignation.IsConfirmed = true;
+            sendingOfDesignation.ConfirmationDate = confirmationDate?.ToUniversalTime();
+            sendingOfDesignation.ConfirmationSource = confirmationSoruce;
+            await UpdateAsync(sendingOfDesignation);
+        }
+    }
+
+    public async Task CancelDesignationAsync(string wamId)
+    {
+        var sendingOfDesignation = await GetByWamIdAsync(wamId);
+        if (sendingOfDesignation != null)
+        {
+            sendingOfDesignation.IsCanceled = true;
+            await UpdateAsync(sendingOfDesignation);
+        }
     }
 }

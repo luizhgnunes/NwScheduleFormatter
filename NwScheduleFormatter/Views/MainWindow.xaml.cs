@@ -1,7 +1,11 @@
 ﻿using Microsoft.Win32;
+using NwScheduleFormatter.Clients;
+using NwScheduleFormatter.Clients.Interfaces;
 using NwScheduleFormatter.Configuration;
+using NwScheduleFormatter.Data.Repositories.Interfaces;
 using NwScheduleFormatter.Services;
 using NwScheduleFormatter.Services.Interfaces;
+using NwScheduleFormatter.ViewModels;
 using System.Reflection;
 using System.Windows;
 
@@ -15,12 +19,21 @@ public partial class MainWindow : Window
     private readonly IPdfGenerationService _pdfGenerationService;
     private readonly ICsvParsingService _csvParsingService;
     private readonly IWhatsAppMessagingService _whatsAppMessagingService;
+    private readonly ISendingOfDesignationRepository _sendingOfDesignationRepository;
+    private readonly IGatewayApiClient _gatewayApiClient;
 
-    public MainWindow(IPdfGenerationService pdfGenerationService, ICsvParsingService csvParsingService, IWhatsAppMessagingService whatsAppMessagingService)
+    public MainWindow(
+        IPdfGenerationService pdfGenerationService,
+        ICsvParsingService csvParsingService,
+        IWhatsAppMessagingService whatsAppMessagingService,
+        ISendingOfDesignationRepository sendingOfDesignationRepository,
+        IGatewayApiClient gatewayApiClient)
     {
         _pdfGenerationService = pdfGenerationService;
         _csvParsingService = csvParsingService;
         _whatsAppMessagingService = whatsAppMessagingService;
+        _sendingOfDesignationRepository = sendingOfDesignationRepository;
+        _gatewayApiClient = gatewayApiClient;
 
         InitializeComponent();
 
@@ -124,6 +137,24 @@ public partial class MainWindow : Window
 
     private void TextBlock_MouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
+        var viewModel = new SendingTableViewModel(
+            _sendingOfDesignationRepository,
+            _whatsAppMessagingService,
+            ConfirmRemoval);
 
+        var sendingTableWindow = new SendingTableWindow(this, viewModel, _gatewayApiClient, _sendingOfDesignationRepository)
+        {
+            Owner = this
+        };
+
+        sendingTableWindow.ShowDialog();
     }
+
+    private bool ConfirmRemoval(string message) =>
+        MessageBox.Show(
+            this,
+            message,
+            "Confirm removal",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning) == MessageBoxResult.Yes;
 }

@@ -24,6 +24,11 @@ public class SendingOfDesignation
     public string? DesignatedName { get; set; }
 
     /// <summary>
+    /// Part number of the designation.
+    /// </summary>
+    public int PartNumber { get; set; }
+
+    /// <summary>
     /// Date of the designation.
     /// </summary>
     public DateTime DesignationDate { get; set; }

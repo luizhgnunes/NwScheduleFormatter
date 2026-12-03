@@ -39,7 +39,7 @@ public class FileService
         var designationCards = new List<DesignationCard>();
         foreach (var meeting in meetings)
         {
-            var biblieReading = new Presentation { Speaker = meeting.TreasuresFromGodsWord.BibleReading };
+            var biblieReading = new Presentation { Speaker = meeting.TreasuresFromGodsWord.BibleReading.ReaderName };
             designationCards.Add(new DesignationCard(meeting.Date.AddDays((int)ApplicationSettings.MeetingDay), biblieReading, 3));
             designationCards.Add(new DesignationCard(meeting.Date.AddDays((int)ApplicationSettings.MeetingDay), meeting.Apply1, 4));
             designationCards.Add(new DesignationCard(meeting.Date.AddDays((int)ApplicationSettings.MeetingDay), meeting.Apply2, 5));

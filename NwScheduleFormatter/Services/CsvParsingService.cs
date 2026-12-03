@@ -1,4 +1,5 @@
 ﻿using NwScheduleFormatter.Data;
+using NwScheduleFormatter.Data.Enums;
 using NwScheduleFormatter.Data.Interfaces;
 using NwScheduleFormatter.Enumerations;
 using NwScheduleFormatter.Models;
@@ -74,24 +75,33 @@ public class CsvParsingService : ICsvParsingService
                     meeting.TreasuresFromGodsWord.SpiritualGems = record.Person;
                     break;
                 case PartType.BibleReading:
-                    meeting.TreasuresFromGodsWord.BibleReading = record.Person;
+                    meeting.TreasuresFromGodsWord.BibleReading 
+                        = new BibleReading
+                        {
+                            ReaderName = record.Person,
+                            Location = int.TryParse(record.School, out _) ? (Location)Convert.ToInt32(record.School) : Location.MainHall
+                        };
                     break;
 
                 case PartType.Apply1:
                     meeting.Apply1.Theme = record.Assignment;
                     meeting.Apply1.Speaker = record.Person;
+                    meeting.Apply1.Location = int.TryParse(record.School, out _) ? (Location)Convert.ToInt32(record.School) : Location.MainHall;
                     break;
                 case PartType.Apply2:
                     meeting.Apply2.Theme = record.Assignment;
                     meeting.Apply2.Speaker = record.Person;
+                    meeting.Apply2.Location = int.TryParse(record.School, out _) ? (Location)Convert.ToInt32(record.School) : Location.MainHall;
                     break;
                 case PartType.Apply3:
                     meeting.Apply3.Theme = record.Assignment;
                     meeting.Apply3.Speaker = record.Person;
+                    meeting.Apply3.Location = int.TryParse(record.School, out _) ? (Location)Convert.ToInt32(record.School) : Location.MainHall;
                     break;
                 case PartType.Apply4:
                     meeting.Apply4.Theme = record.Assignment;
                     meeting.Apply4.Speaker = record.Person;
+                    meeting.Apply4.Location = int.TryParse(record.School, out _) ? (Location)Convert.ToInt32(record.School) : Location.MainHall;
                     break;
                 case PartType.Apply1Assistant:
                     meeting.Apply1.Assistant = record.Person;

@@ -81,7 +81,7 @@ public class PdfGenerationService : IPdfGenerationService
             time = time.AddMinutes(10);
             AddRow(table, time.ToString("HH:mm"), "2. Joias espirituais (10 min)", "", meetings[i].TreasuresFromGodsWord.SpiritualGems);
             time = time.AddMinutes(10);
-            AddRow(table, time.ToString("HH:mm"), "3. Leitura da Bíblia (4 min)", "", meetings[i].TreasuresFromGodsWord.BibleReading);
+            AddRow(table, time.ToString("HH:mm"), "3. Leitura da Bíblia (4 min)", "", meetings[i].TreasuresFromGodsWord.BibleReading.ReaderName);
 
             WriteHeaderRow(table, "FAÇA SEU MELHOR NO MINISTÉRIO", Color.FromRgb(190, 137, 0));
             
@@ -153,7 +153,14 @@ public class PdfGenerationService : IPdfGenerationService
             progress?.Report(progressValue + 80);
         }
         var monthFileName = _selectedMonth.ToString().PadLeft(2, '0');
-        var outputPath = Path.Combine(outputDirectory, $"{_selectedYear}-{monthFileName} S-140_T Programação Reunião Meio de Semana.pdf");
+        var filename = $"{_selectedYear}-{monthFileName} S-140_T Programação Reunião Meio de Semana.pdf";
+        var index = 2;
+        while (File.Exists(Path.Combine(outputDirectory, filename)))
+        {
+            filename = $"{_selectedYear}-{monthFileName} S-140_T Programação Reunião Meio de Semana ({index}).pdf";
+            index++;
+        }
+        var outputPath = Path.Combine(outputDirectory, filename);
         FileService.SaveFile(document, outputPath);
         progress?.Report(80 + progressSlice);
     }
@@ -162,7 +169,14 @@ public class PdfGenerationService : IPdfGenerationService
     {
         var monthFileName = _selectedMonth.ToString().PadLeft(2, '0');
         var fileService = new FileService();
-        var designationsOutputPath = Path.Combine(outputDirectory, $"{_selectedYear}-{monthFileName} Designações Reunião Meio de Semana.pdf");
+        var filename = $"{_selectedYear}-{monthFileName} Designações Reunião Meio de Semana.pdf";
+        var index = 2;
+        while (File.Exists(Path.Combine(outputDirectory, filename)))
+        {
+            filename = $"{_selectedYear}-{monthFileName} Designações Reunião Meio de Semana ({index}).pdf";
+            index++;
+        }
+        var designationsOutputPath = Path.Combine(outputDirectory, filename);
         fileService.CreateStudentDesignationDocuments(meetings, designationsOutputPath, progress, progressSlice);
         progress?.Report(100);
     }

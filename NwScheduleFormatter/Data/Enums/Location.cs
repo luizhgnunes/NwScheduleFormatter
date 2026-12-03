@@ -11,17 +11,17 @@ public enum Location : byte
     /// Main Hall (Salão Principal).
     /// </summary>
     [Description("Salão Principal")]
-    MainHall = 0,
+    MainHall = 1,
 
     /// <summary>
     /// Room B (Sala B).
     /// </summary>
     [Description("Sala B")]
-    RoomB = 1,
+    RoomB = 2,
 
     /// <summary>
     /// Room C (Sala C).
     /// </summary>
     [Description("Sala C")]
-    RoomC = 2
+    RoomC = 3
 }

@@ -29,12 +29,12 @@ public class CsvParsingService : ICsvParsingService
         
         foreach (var record in nwCsvRecords)
         {
-            var meeting = meetings.Find(x => x.Date == record.Date);
+            var meeting = meetings.Find(x => x.MondayDate == record.Date);
             if (meeting == null)
             {
                 meeting = new Meeting(record.Date);
 
-                var jwWebsiteMeeting = await _jwMeetingReader.ReadFromJwWebsiteAsync(meeting.Date);
+                var jwWebsiteMeeting = await _jwMeetingReader.ReadFromJwWebsiteAsync(meeting.MondayDate);
                 meeting.WeeklyBibleReading = jwWebsiteMeeting.WeeklyBibleReading;
                 meeting.InitialSong = jwWebsiteMeeting.InitialSong;
                 meeting.MiddleSong = jwWebsiteMeeting.MiddleSong;

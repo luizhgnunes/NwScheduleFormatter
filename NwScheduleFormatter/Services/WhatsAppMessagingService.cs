@@ -28,26 +28,26 @@ public class WhatsAppMessagingService : IWhatsAppMessagingService
         foreach (var meeting in meetings)
         {
             if (!string.IsNullOrWhiteSpace(meeting.TreasuresFromGodsWord.BibleReading.ReaderName))
-                await SendMessageAndSaveAsync(activeContacts, 3, meeting.Date, meeting.TreasuresFromGodsWord.BibleReading.Location, meeting.TreasuresFromGodsWord.BibleReading.ReaderName);
+                await SendMessageAndSaveAsync(activeContacts, 3, meeting.MondayDate, meeting.TreasuresFromGodsWord.BibleReading.Location, meeting.TreasuresFromGodsWord.BibleReading.ReaderName);
             
             if (!string.IsNullOrWhiteSpace(meeting.Apply1.Speaker))
-                await SendMessageAndSaveAsync(activeContacts, 4, meeting.Date, meeting.Apply1.Location, meeting.Apply1.Speaker, meeting.Apply1.Assistant);
+                await SendMessageAndSaveAsync(activeContacts, 4, meeting.MondayDate, meeting.Apply1.Location, meeting.Apply1.Speaker, meeting.Apply1.Assistant);
             
             if (!string.IsNullOrWhiteSpace(meeting.Apply2.Speaker))
-                await SendMessageAndSaveAsync(activeContacts, 5, meeting.Date, meeting.Apply2.Location, meeting.Apply2.Speaker, meeting.Apply2.Assistant);
+                await SendMessageAndSaveAsync(activeContacts, 5, meeting.MondayDate, meeting.Apply2.Location, meeting.Apply2.Speaker, meeting.Apply2.Assistant);
 
             if (!string.IsNullOrWhiteSpace(meeting.Apply3.Speaker))
-                await SendMessageAndSaveAsync(activeContacts, 6, meeting.Date, meeting.Apply3.Location, meeting.Apply3.Speaker, meeting.Apply3.Assistant);
+                await SendMessageAndSaveAsync(activeContacts, 6, meeting.MondayDate, meeting.Apply3.Location, meeting.Apply3.Speaker, meeting.Apply3.Assistant);
 
             if (!string.IsNullOrWhiteSpace(meeting.Apply4.Speaker))
-                await SendMessageAndSaveAsync(activeContacts, 7, meeting.Date, meeting.Apply4.Location, meeting.Apply4.Speaker, meeting.Apply4.Assistant);
+                await SendMessageAndSaveAsync(activeContacts, 7, meeting.MondayDate, meeting.Apply4.Location, meeting.Apply4.Speaker, meeting.Apply4.Assistant);
         }
     }
 
-    private async Task SendMessageAndSaveAsync(IEnumerable<DesignationContact> activeContacts, int partNumber, DateOnly meetingDate, Location location, string speakerName, string? assistant = null)
+    private async Task SendMessageAndSaveAsync(IEnumerable<DesignationContact> activeContacts, int partNumber, DateOnly mondayDate, Location location, string speakerName, string? assistant = null)
     {
-        var reference = $"{meetingDate.ToString("yyyyMMdd")}-{partNumber}";
-        var designationDate = meetingDate.AddDays((int)ApplicationSettings.MeetingDay);
+        var reference = $"{mondayDate.ToString("yyyyMMdd")}-{partNumber}";
+        var designationDate = App.SuperintendentVisitSchedule.IsSuperintendentVisit(mondayDate) ? mondayDate.AddDays(1) : mondayDate.AddDays((int)ApplicationSettings.MeetingDay);
         var designation = await _sendingOfDesignationRepository.GetSentDesignationAsync(reference, speakerName);
         if (!string.IsNullOrWhiteSpace(designation?.WamId))
             return;

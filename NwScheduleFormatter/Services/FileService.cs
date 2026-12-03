@@ -39,13 +39,17 @@ public class FileService
         var designationCards = new List<DesignationCard>();
         foreach (var meeting in meetings)
         {
+
+            var meetingDate = App.SuperintendentVisitSchedule.IsSuperintendentVisit(meeting.MondayDate) 
+                ? meeting.MondayDate.AddDays(1) 
+                : meeting.MondayDate.AddDays((int)ApplicationSettings.MeetingDay);
             var biblieReading = new Presentation { Speaker = meeting.TreasuresFromGodsWord.BibleReading.ReaderName };
-            designationCards.Add(new DesignationCard(meeting.Date.AddDays((int)ApplicationSettings.MeetingDay), biblieReading, 3));
-            designationCards.Add(new DesignationCard(meeting.Date.AddDays((int)ApplicationSettings.MeetingDay), meeting.Apply1, 4));
-            designationCards.Add(new DesignationCard(meeting.Date.AddDays((int)ApplicationSettings.MeetingDay), meeting.Apply2, 5));
-            designationCards.Add(new DesignationCard(meeting.Date.AddDays((int)ApplicationSettings.MeetingDay), meeting.Apply3, 6));
+            designationCards.Add(new DesignationCard(meetingDate, biblieReading, 3));
+            designationCards.Add(new DesignationCard(meetingDate, meeting.Apply1, 4));
+            designationCards.Add(new DesignationCard(meetingDate, meeting.Apply2, 5));
+            designationCards.Add(new DesignationCard(meetingDate, meeting.Apply3, 6));
             if (!string.IsNullOrWhiteSpace(meeting.Apply4.Speaker))
-                designationCards.Add(new DesignationCard(meeting.Date.AddDays((int)ApplicationSettings.MeetingDay), meeting.Apply4, 7));
+                designationCards.Add(new DesignationCard(meetingDate, meeting.Apply4, 7));
         }
 
         for (var i = 0; i < designationCards.Count; i = i + 2)

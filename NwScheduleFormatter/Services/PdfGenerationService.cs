@@ -60,7 +60,7 @@ public class PdfGenerationService : IPdfGenerationService
             else
                 addBlankRow = true;
 
-            WriteDateAndPresidentRow(section, DateHelper.GetWeekInFull(meetings[i].Date).ToUpper(), meetings[i].Chairman, meetings[i].WeeklyBibleReading, addBlankRow);
+            WriteDateAndPresidentRow(section, DateHelper.GetWeekInFull(meetings[i].MondayDate).ToUpper(), meetings[i].Chairman, meetings[i].WeeklyBibleReading, addBlankRow);
 
             var table = section.AddTable();
             table.AddColumn(Unit.FromCentimeter(2));
@@ -124,7 +124,7 @@ public class PdfGenerationService : IPdfGenerationService
             previousPartMinutes = string.IsNullOrWhiteSpace(meetings[i].LivingAsChristhians2.Speaker) ? (int)meetings[i].LivingAsChristhians1.DurationMinutes : (int)meetings[i].LivingAsChristhians2.DurationMinutes;
             time = time.AddMinutes(previousPartMinutes);
 
-            var isSuperintendentVisit = superintendentVisitSchedule.IsSuperintendentVisit(meetings[i].Date);
+            var isSuperintendentVisit = superintendentVisitSchedule.IsSuperintendentVisit(meetings[i].MondayDate);
 
             if (!isSuperintendentVisit)
             {
@@ -137,7 +137,7 @@ public class PdfGenerationService : IPdfGenerationService
 
             if (isSuperintendentVisit)
             {
-                var superintendentVisit = superintendentVisitSchedule.GetSuperintendentVisitSpeech(meetings[i].Date);
+                var superintendentVisit = superintendentVisitSchedule.GetSuperintendentVisitSpeech(meetings[i].MondayDate);
                 AddRow(table, time.ToString("HH:mm"), $"{partNumber}. {superintendentVisit.Theme} (30 min)", "Orador", $"{superintendentVisit.Speaker}");
                 time = time.AddMinutes(30);
                 if ((superintendentVisit.Song?.Number ?? 0) > 0)

@@ -4,12 +4,12 @@ public class Meeting
 {
     public Meeting() { }
 
-    public Meeting(DateOnly date)
+    public Meeting(DateOnly mondayDate)
     {
-        Date = date;
+        MondayDate = mondayDate;
     }
 
-    public DateOnly Date { get; set; }
+    public DateOnly MondayDate { get; set; }
 
     public string WeeklyBibleReading { get; set; }
 

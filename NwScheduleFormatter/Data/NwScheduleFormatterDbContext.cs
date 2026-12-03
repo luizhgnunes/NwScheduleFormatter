@@ -50,7 +50,7 @@ public class NwScheduleFormatterDbContext : DbContext
         modelBuilder.Entity<SendingOfDesignation>()
             .Property(e => e.Reference)
             .HasColumnName("sod_reference")
-            .HasMaxLength(10)
+            .HasMaxLength(14)
             .IsRequired(false);
 
         modelBuilder.Entity<SendingOfDesignation>()
@@ -114,6 +114,11 @@ public class NwScheduleFormatterDbContext : DbContext
             .HasColumnName("sod_sending_error")
             .HasColumnType("TEXT")
             .IsRequired(false);
+
+        modelBuilder.Entity<SendingOfDesignation>()
+            .Property(e => e.Location)
+            .HasColumnName("sod_location")
+            .HasDefaultValue(Enums.Location.MainHall);
 
         // Configure DesignationContact table
         modelBuilder.Entity<DesignationContact>()

@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using NwScheduleFormatter.Data.Entities;
+using NwScheduleFormatter.Data.Enums;
 
 namespace NwScheduleFormatter.ViewModels;
 
@@ -8,9 +9,6 @@ namespace NwScheduleFormatter.ViewModels;
 /// </summary>
 public sealed partial class SendingRowViewModel : ObservableObject
 {
-    // Location is not persisted; this matches the text used in the WhatsApp message.
-    public const string DefaultLocation = "Salão Principal";
-
     public SendingRowViewModel(SendingOfDesignation sending)
     {
         Sending = sending;
@@ -29,7 +27,7 @@ public sealed partial class SendingRowViewModel : ObservableObject
 
     public int PartNumber => Sending.PartNumber;
 
-    public string Location => DefaultLocation;
+    public string Location => Sending.Location.GetDescription();
 
     public DateTime? SendDate => Sending.SendDate;
 
@@ -39,6 +37,8 @@ public sealed partial class SendingRowViewModel : ObservableObject
 
     public string SendingErrorText =>
         string.IsNullOrWhiteSpace(Sending.SendingError) ? "": Sending.SendingError;
+
+    public string ConfirmationSource => Sending.ConfirmationSource.GetDescription();
 
     /// <summary>
     /// Raises change notifications for every bound property after the entity changes.

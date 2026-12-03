@@ -14,7 +14,7 @@ public class SendingOfDesignation
     public int Id { get; set; }
 
     /// <summary>
-    /// Unique reference for the sending (10 characters).
+    /// Unique reference for the sending (14 characters in format: YYYYMMDD-P-L, where P is part number and L is location).
     /// </summary>
     public string? Reference { get; set; }
 
@@ -72,4 +72,9 @@ public class SendingOfDesignation
     /// Error message if sending failed.
     /// </summary>
     public string? SendingError { get; set; }
+
+    /// <summary>
+    /// Physical location/room where the designation is assigned (MainHall, RoomB, or RoomC).
+    /// </summary>
+    public Location Location { get; set; } = Location.MainHall;
 }

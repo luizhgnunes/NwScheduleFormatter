@@ -19,7 +19,8 @@
                   IsReadOnly="False"
                   CanUserAddRows="False"
                   SelectionMode="Single"
-                  SelectionUnit="FullRow">
+                  SelectionUnit="FullRow"
+                  PreviewMouseLeftButtonDown="SendingDataGrid_PreviewMouseLeftButtonDown">
             <DataGrid.Columns>
                 <DataGridCheckBoxColumn Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="50"/>
                 <DataGridTextColumn Header="Referência"      Binding="{Binding Reference}"/>

@@ -3,6 +3,7 @@ using NwScheduleFormatter.Data.Repositories.Interfaces;
 using NwScheduleFormatter.ViewModels;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace NwScheduleFormatter;
 
@@ -33,10 +34,60 @@ public partial class SendingTableWindow : Window
         await LoadSendingTableAsync();
     }
 
-    private void SendingDataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void UpdateSelectionFromCheckboxes()
     {
         _viewModel.UpdateSelection(
             _viewModel.Rows.Where(row => row.IsSelected).ToList());
+    }
+
+    private void SendingDataGrid_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        var row = FindVisualParent<DataGridRow>(e.OriginalSource as DependencyObject);
+        if (row == null)
+            return;
+
+        // Check if the click is on the checkbox cell (first column)
+        var cell = FindVisualParent<DataGridCell>(e.OriginalSource as DependencyObject);
+        if (cell == null || cell.Column != SendingDataGrid.Columns[0])
+            return;
+
+        var checkBox = FindVisualChild<CheckBox>(row);
+        if (checkBox != null)
+        {
+            var dataContext = row.DataContext as SendingRowViewModel;
+            if (dataContext != null)
+            {
+                dataContext.IsSelected = !dataContext.IsSelected;
+                e.Handled = true;
+            }
+        }
+    }
+
+    private static T FindVisualParent<T>(DependencyObject child) where T : DependencyObject
+    {
+        DependencyObject parent = VisualTreeHelper.GetParent(child);
+        while (parent != null)
+        {
+            if (parent is T)
+                return (T)parent;
+            parent = VisualTreeHelper.GetParent(parent);
+        }
+        return null;
+    }
+
+    private static T FindVisualChild<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+            if (child is T)
+                return (T)child;
+
+            T result = FindVisualChild<T>(child);
+            if (result != null)
+                return result;
+        }
+        return null;
     }
 
     private async Task UpdateConfirmedDesignationsAsync()
@@ -67,7 +118,7 @@ public partial class SendingTableWindow : Window
             {
                 if (e.PropertyName == nameof(SendingRowViewModel.IsSelected))
                 {
-                    SendingDataGrid_SelectionChanged(null, null);
+                    UpdateSelectionFromCheckboxes();
                 }
             };
             _viewModel.Rows.Add(viewModelRow);

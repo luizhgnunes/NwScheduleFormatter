@@ -39,9 +39,14 @@ public interface ISendingOfDesignationRepository : IRepository<SendingOfDesignat
     Task<SendingOfDesignation?> GetByWamIdAsync(string wamId);
 
     /// <summary>
-    /// Confirm a designation.
+    /// Confirm a designation by ID.
     /// </summary>
-    Task ConfirmDesignationAsync(string wamId, DateTime? confirmationDate, ConfirmationSource confirmationSoruce = ConfirmationSource.WhatsApp);
+    Task ConfirmDesignationByIdAsync(int id, DateTime? confirmationDate, ConfirmationSource confirmationSoruce = ConfirmationSource.Wpf);
+
+    /// <summary>
+    /// Confirm a designation by WhatsApp message ID.
+    /// </summary>
+    Task ConfirmDesignationByWamIdAsync(string wamId, DateTime? confirmationDate, ConfirmationSource confirmationSoruce = ConfirmationSource.WhatsApp);
 
     /// <summary>
     /// Cancel a designation when the assignee doesn't accept.

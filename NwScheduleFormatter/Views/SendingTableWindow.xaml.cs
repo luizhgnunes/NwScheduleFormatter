@@ -100,7 +100,7 @@ public partial class SendingTableWindow : Window
         foreach (var message in receivedMessages)
         {
             if (message.RmMessageContent?.Equals("SIM", StringComparison.OrdinalIgnoreCase) ?? false)
-                await _sendingOfDesignationRepository.ConfirmDesignationAsync(message.RmOriginalWamid, message.RmReplyDate);
+                await _sendingOfDesignationRepository.ConfirmDesignationByWamIdAsync(message.RmOriginalWamid, message.RmReplyDate);
             if (message.RmMessageContent?.Equals("NÂO", StringComparison.OrdinalIgnoreCase) ?? false)
                 await _sendingOfDesignationRepository.CancelDesignationAsync(message.RmOriginalWamid);
         }

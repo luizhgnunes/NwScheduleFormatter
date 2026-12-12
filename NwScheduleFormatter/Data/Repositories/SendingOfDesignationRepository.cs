@@ -44,11 +44,22 @@ public class SendingOfDesignationRepository : Repository<SendingOfDesignation>, 
 
     public async Task<SendingOfDesignation?> GetByWamIdAsync(string wamId)
     {
-        ArgumentNullException.ThrowIfNullOrEmpty(wamId);
         return await _dbSet.FirstOrDefaultAsync(x => x.WamId == wamId);
     }
 
-    public async Task ConfirmDesignationAsync(string wamId, DateTime? confirmationDate, ConfirmationSource confirmationSoruce = ConfirmationSource.WhatsApp)
+    public async Task ConfirmDesignationByIdAsync(int id, DateTime? confirmationDate, ConfirmationSource confirmationSoruce = ConfirmationSource.Wpf)
+    {
+        var sendingOfDesignation = await GetByIdAsync(id);
+        if (sendingOfDesignation != null)
+        {
+            sendingOfDesignation.IsConfirmed = true;
+            sendingOfDesignation.ConfirmationDate = confirmationDate?.ToUniversalTime();
+            sendingOfDesignation.ConfirmationSource = confirmationSoruce;
+            await UpdateAsync(sendingOfDesignation);
+        }
+    }
+
+    public async Task ConfirmDesignationByWamIdAsync(string wamId, DateTime? confirmationDate, ConfirmationSource confirmationSoruce = ConfirmationSource.WhatsApp)
     {
         var sendingOfDesignation = await GetByWamIdAsync(wamId);
         if (sendingOfDesignation != null)

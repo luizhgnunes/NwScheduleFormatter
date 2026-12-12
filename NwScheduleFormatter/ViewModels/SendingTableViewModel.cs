@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NwScheduleFormatter.Data.Enums;
 using NwScheduleFormatter.Data.Repositories.Interfaces;
 using NwScheduleFormatter.Services.Interfaces;
 using System.Collections.ObjectModel;
@@ -29,9 +30,9 @@ public sealed partial class SendingTableViewModel : ObservableObject
         _messagingService = messagingService;
         _confirmRemoval = confirmRemoval;
 
-        //ConfirmCommand = new AsyncRelayCommand(ConfirmSelectedAsync, CanActOnSelection);
-        //SendCommand = new AsyncRelayCommand(SendSelectedAsync, CanActOnSelection);
-        //RemoveCommand = new AsyncRelayCommand(RemoveSelectedAsync, CanActOnSelection);
+        ConfirmCommand = new AsyncRelayCommand(ConfirmSelectedAsync, CanActOnSelection);
+        SendCommand = new AsyncRelayCommand(SendSelectedAsync, CanActOnSelection);
+        RemoveCommand = new AsyncRelayCommand(RemoveSelectedAsync, CanActOnSelection);
     }
 
     public ObservableCollection<SendingRowViewModel> Rows { get; } = [];
@@ -42,7 +43,7 @@ public sealed partial class SendingTableViewModel : ObservableObject
 
     public IAsyncRelayCommand RemoveCommand { get; }
 
-    //partial void OnIsBusyChanged(bool value) => NotifyCommands();
+    partial void OnIsBusyChanged(bool value) => NotifyCommands();
 
     public async Task LoadAsync()
     {
@@ -71,38 +72,47 @@ public sealed partial class SendingTableViewModel : ObservableObject
 
     public void UpdateSelection(IReadOnlyList<SendingRowViewModel> selectedRows)
     {
-        //_selectedRows = selectedRows;
-        //NotifyCommands();
+        _selectedRows = selectedRows;
+        NotifyCommands();
     }
 
     private async Task ConfirmSelectedAsync()
     {
-        //IsBusy = true;
-        //try
-        //{
-        //    var now = DateTime.Now;
+        IsBusy = true;
+        try
+        {
+            var now = DateTime.UtcNow;
+            var skipped = 0;
 
-        //    foreach (var row in _selectedRows)
-        //    {
-        //        var sending = row.Sending;
-        //        sending.IsConfirmed = true;
-        //        sending.ConfirmationDate = now;
-        //        sending.ConfirmationSource = ConfirmationSource.Wpf;
+            foreach (var row in _selectedRows)
+            {
+                var sending = row.Sending;
 
-        //        await _sendingRepository.UpdateAsync(sending);
-        //        row.Refresh();
-        //    }
+                // Skip if already confirmed
+                if (sending.ConfirmationDate != null)
+                {
+                    skipped++;
+                    continue;
+                }
 
-        //    StatusMessage = $"{_selectedRows.Count} item(s) confirmed.";
-        //}
-        //catch (Exception ex)
-        //{
-        //    StatusMessage = $"Failed to confirm items: {ex.Message}";
-        //}
-        //finally
-        //{
-        //    IsBusy = false;
-        //}
+                await _sendingRepository.ConfirmDesignationByIdAsync(sending.Id, now, ConfirmationSource.Wpf);
+                row.Refresh();
+            }
+
+            var confirmed = _selectedRows.Count - skipped;
+            if (skipped > 0)
+                StatusMessage = $"{confirmed} item(s) confirmed. {skipped} already confirmed.";
+            else
+                StatusMessage = $"{confirmed} item(s) confirmed.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Failed to confirm items: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     private async Task SendSelectedAsync()
@@ -184,7 +194,7 @@ public sealed partial class SendingTableViewModel : ObservableObject
         //}
     }
 
-    //private bool CanActOnSelection() => !IsBusy && _selectedRows.Count > 0;
+    private bool CanActOnSelection() => !IsBusy && _selectedRows.Count > 0;
 
     private void NotifyCommands()
     {
